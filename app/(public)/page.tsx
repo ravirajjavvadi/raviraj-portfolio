@@ -14,26 +14,30 @@ import { prisma } from '@/lib/db'
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
-  const [configRes, projects] = await Promise.all([
-    prisma.siteConfig.findUnique({
-      where: { key: 'hero_profile' }
-    }),
-    prisma.project.findMany({
-      orderBy: { order: 'asc' }
-    })
-  ])
-  
+  let configRes = null
+  let projects: any[] = []
   let heroProfile = { type: 'TEXT', text: 'RR', theme: 'neon-cyan' }
-  if (configRes) {
-    try {
-      heroProfile = JSON.parse(configRes.value)
-      // Safety: in case of double stringification
-      if (typeof heroProfile === 'string' && (heroProfile as any).startsWith('{')) {
-        try { heroProfile = JSON.parse(heroProfile) } catch {}
+
+  try {
+    const [config, projs] = await Promise.all([
+      prisma.siteConfig.findUnique({ where: { key: 'hero_profile' } }),
+      prisma.project.findMany({ orderBy: { order: 'asc' } })
+    ])
+    configRes = config
+    projects = projs
+
+    if (configRes) {
+      try {
+        heroProfile = JSON.parse(configRes.value)
+        if (typeof heroProfile === 'string' && (heroProfile as any).startsWith('{')) {
+          try { heroProfile = JSON.parse(heroProfile) } catch {}
+        }
+      } catch (e) {
+        console.warn('Hero config parse fail:', e)
       }
-    } catch (e) {
-      console.warn('Failed to parse hero_profile config:', e)
     }
+  } catch (err) {
+    console.error('CRITICAL: Home Page Database Error:', err)
   }
 
   return (
