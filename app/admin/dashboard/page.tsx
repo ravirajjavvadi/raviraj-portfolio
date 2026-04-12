@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
   let projectsCount = 0, postsCount = 0, messagesCount = 0, viewsCount = 0
-  let recentMessages = []
+  let recentMessages: any[] = []
 
   try {
     const [pCount, bCount, mCount, vCount] = await Promise.all([
