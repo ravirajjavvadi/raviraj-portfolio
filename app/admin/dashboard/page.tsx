@@ -4,17 +4,28 @@ import { prisma } from '@/lib/db'
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
-  const [projectsCount, postsCount, messagesCount, viewsCount] = await Promise.all([
-    prisma.project.count(),
-    prisma.blogPost.count(),
-    prisma.message.count(),
-    prisma.pageView.count(),
-  ])
+  let projectsCount = 0, postsCount = 0, messagesCount = 0, viewsCount = 0
+  let recentMessages = []
 
-  const recentMessages = await prisma.message.findMany({
-    take: 5,
-    orderBy: { createdAt: 'desc' },
-  })
+  try {
+    const [pCount, bCount, mCount, vCount] = await Promise.all([
+      prisma.project.count(),
+      prisma.blogPost.count(),
+      prisma.message.count(),
+      prisma.pageView.count(),
+    ])
+    projectsCount = pCount
+    postsCount = bCount
+    messagesCount = mCount
+    viewsCount = vCount
+
+    recentMessages = await prisma.message.findMany({
+      take: 5,
+      orderBy: { createdAt: 'desc' },
+    })
+  } catch (err) {
+    console.error('Admin Dashboard Data Fetch Error:', err)
+  }
 
   return (
     <div className="space-y-6">

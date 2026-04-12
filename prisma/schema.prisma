@@ -1,5 +1,3 @@
-// This is your Prisma schema file
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -25,8 +23,8 @@ model Project {
   slug        String   @unique
   description String
   longDesc    String   @default("")
-  techStack   String   // JSON array stored as string
-  images      String   @default("[]") // JSON array
+  techStack   String
+  images      String   @default("[]")
   githubUrl   String   @default("")
   liveUrl     String   @default("")
   apkUrl      String   @default("")
@@ -50,18 +48,18 @@ model Skill {
 }
 
 model BlogPost {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  excerpt     String
-  content     String
-  coverImage  String   @default("")
-  tags        String   @default("[]") // JSON string
-  published   Boolean  @default(false)
-  views       Int      @default(0)
-  readTime    Int      @default(5)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  title      String
+  slug       String   @unique
+  excerpt    String
+  content    String
+  coverImage String   @default("")
+  tags       String   @default("[]")
+  published  Boolean  @default(false)
+  views      Int      @default(0)
+  readTime   Int      @default(5)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Certificate {
@@ -111,4 +109,3 @@ model Collaborator {
   status      String   @default("pending")
   createdAt   DateTime @default(now())
 }
-
