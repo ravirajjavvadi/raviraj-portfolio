@@ -91,10 +91,14 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 text-text-muted text-xs">
           <p>© {year} Javvadi Ravi Raj. All rights reserved.</p>
-          <p className="flex items-center gap-1.5">
-            Built with <Heart className="w-3 h-3 text-neon-pink fill-current" /> by Ravi Raj ·{' '}
-            <span className="font-mono text-neon-cyan">JR Tech Solutions</span>
-          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin/login" className="hover:text-neon-cyan transition-colors">Admin Terminal</Link>
+            <div className="w-px h-3 bg-white/10" />
+            <p className="flex items-center gap-1.5 font-mono">
+              Built with <Heart className="w-3 h-3 text-neon-pink fill-current" /> by Ravi Raj ·{' '}
+              <span className="text-neon-cyan">JR Tech Solutions</span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
