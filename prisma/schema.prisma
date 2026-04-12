@@ -1,0 +1,114 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  longDesc    String   @default("")
+  techStack   String   // JSON array stored as string
+  images      String   @default("[]") // JSON array
+  githubUrl   String   @default("")
+  liveUrl     String   @default("")
+  apkUrl      String   @default("")
+  category    String   @default("web")
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  status      String   @default("live")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  icon        String   @default("")
+  category    String
+  proficiency Int      @default(80)
+  color       String   @default("#00F5FF")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  coverImage  String   @default("")
+  tags        String   @default("[]") // JSON string
+  published   Boolean  @default(false)
+  views       Int      @default(0)
+  readTime    Int      @default(5)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Certificate {
+  id            String   @id @default(cuid())
+  title         String
+  issuer        String
+  date          String
+  credentialUrl String   @default("")
+  image         String   @default("")
+  category      String   @default("development")
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  replied   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SiteConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  userAgent String   @default("")
+  ip        String   @default("")
+  country   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Collaborator {
+  id          String   @id @default(cuid())
+  firebaseUid String   @unique
+  name        String?
+  email       String?
+  phoneNumber String?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+}
+
