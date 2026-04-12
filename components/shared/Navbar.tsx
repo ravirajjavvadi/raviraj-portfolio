@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Terminal, Command, Users } from 'lucide-react'
+import { Menu, X, Terminal, Command } from 'lucide-react'
 import { NAV_LINKS } from '@/constants/data'
 import { cn } from '@/lib/utils'
-import { CollabModal } from './CollabModal'
 
 interface NavbarProps {
   onCommandPalette?: () => void
@@ -19,7 +18,6 @@ export function Navbar({ onCommandPalette, resumeUrl = '/resume.pdf' }: NavbarPr
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('hero')
   const [darkMode, setDarkMode] = useState(true)
-  const [collabOpen, setCollabOpen] = useState(false)
   const pathname = usePathname()
 
   useEffect(() => {
@@ -130,13 +128,6 @@ export function Navbar({ onCommandPalette, resumeUrl = '/resume.pdf' }: NavbarPr
               </motion.span>
             </button>
 
-            {/* Collab CTA */}
-            <button
-              onClick={() => setCollabOpen(true)}
-              className="hidden lg:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-neon-cyan border border-neon-cyan/20 rounded-lg hover:bg-neon-cyan/10 transition-all"
-            >
-              <Users className="w-3 h-3" /> Collab
-            </button>
 
             {/* Resume CTA */}
             <a
@@ -185,15 +176,6 @@ export function Navbar({ onCommandPalette, resumeUrl = '/resume.pdf' }: NavbarPr
                   {label}
                 </a>
               ))}
-              <button
-                onClick={() => {
-                  setMobileOpen(false)
-                  setCollabOpen(true)
-                }}
-                className="mt-3 flex items-center justify-center gap-2 py-3 rounded-xl border border-neon-cyan/20 text-neon-cyan text-sm font-bold bg-neon-cyan/5 hover:bg-neon-cyan/10"
-              >
-                <Users className="w-4 h-4" /> Collaboration Portal
-              </button>
               <a
                 href={resumeUrl}
                 target="_blank"
@@ -207,7 +189,6 @@ export function Navbar({ onCommandPalette, resumeUrl = '/resume.pdf' }: NavbarPr
         )}
       </AnimatePresence>
 
-      <CollabModal isOpen={collabOpen} onClose={() => setCollabOpen(false)} />
     </>
   )
 }
