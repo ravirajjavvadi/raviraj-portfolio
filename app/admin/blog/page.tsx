@@ -1,5 +1,7 @@
-import { prisma } from '@/lib/db'
 import { Plus, Edit2, Trash2 } from 'lucide-react'
+import { prisma } from '@/lib/db'
+
+export const dynamic = 'force-dynamic'
 
 export default async function AdminBlogPage() {
   const posts = await prisma.blogPost.findMany({

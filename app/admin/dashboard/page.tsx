@@ -1,5 +1,7 @@
-import { prisma } from '@/lib/db'
 import { Eye, MessageSquare, FileCode2, Image } from 'lucide-react'
+import { prisma } from '@/lib/db'
+
+export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
   const [projectsCount, postsCount, messagesCount, viewsCount] = await Promise.all([
