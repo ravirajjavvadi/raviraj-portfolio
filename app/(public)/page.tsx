@@ -23,9 +23,18 @@ export default async function Home() {
     })
   ])
   
-  const heroProfile = configRes 
-    ? JSON.parse(configRes.value) 
-    : { type: 'TEXT', text: 'RR', theme: 'neon-cyan' }
+  let heroProfile = { type: 'TEXT', text: 'RR', theme: 'neon-cyan' }
+  if (configRes) {
+    try {
+      heroProfile = JSON.parse(configRes.value)
+      // Safety: in case of double stringification
+      if (typeof heroProfile === 'string' && (heroProfile as any).startsWith('{')) {
+        try { heroProfile = JSON.parse(heroProfile) } catch {}
+      }
+    } catch (e) {
+      console.warn('Failed to parse hero_profile config:', e)
+    }
+  }
 
   return (
     <main className="relative bg-bg">

@@ -15,7 +15,12 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
   const [flipped, setFlipped] = useState(false)
   const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
 
-  const techStack = typeof project.techStack === 'string' ? JSON.parse(project.techStack) : project.techStack
+  let techStack = []
+  try {
+    techStack = typeof project.techStack === 'string' ? JSON.parse(project.techStack) : (project.techStack || [])
+  } catch (e) {
+    console.error('Failed to parse techStack:', e)
+  }
 
   return (
     <motion.div
