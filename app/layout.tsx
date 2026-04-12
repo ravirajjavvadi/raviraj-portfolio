@@ -47,12 +47,21 @@ export const metadata: Metadata = {
     title: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
     description: 'Transforming Ideas into Intelligent Digital Solutions.',
     siteName: 'Javvadi Ravi Raj Portfolio',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
     description: 'Transforming Ideas into Intelligent Digital Solutions.',
     creator: '@ravirajjavvadi',
+    images: ['/og-image.png'],
   },
   robots: { index: true, follow: true },
   metadataBase: new URL('https://ravirajjavvadi.vercel.app'),
