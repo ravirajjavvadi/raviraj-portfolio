@@ -248,8 +248,11 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
                       value={formData.apkUrl}
                       onChange={e => setFormData({ ...formData, apkUrl: e.target.value })}
                       className="flex-grow bg-bg/50 border border-white/10 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-neon-cyan transition-all"
-                      placeholder="/apks/app-release.apk"
+                      placeholder="Paste a cloud link (G-Drive, GitHub) or upload"
                     />
+                    <div className="absolute -bottom-5 left-1 text-[10px] text-text-muted font-mono">
+                      Tip: Use a stable cloud link for large APK files (Vercel Limit)
+                    </div>
                     <label className="cursor-pointer bg-white/5 border border-white/10 rounded-xl px-4 flex items-center justify-center hover:bg-white/10 transition-colors">
                       <input 
                         type="file" 
