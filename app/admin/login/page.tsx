@@ -64,7 +64,7 @@ export default function AdminLogin() {
                 required
                 type="email"
                 name="email"
-                defaultValue="ravirajjavvadi@gmail.com"
+                placeholder="Admin Email"
                 className="w-full bg-bg/80 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-text-muted/50 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all"
               />
             </div>
@@ -78,7 +78,7 @@ export default function AdminLogin() {
                 required
                 type="password"
                 name="password"
-                defaultValue="Admin@JR2024"
+                placeholder="••••••••"
                 className="w-full bg-bg/80 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all tracking-widest font-mono"
               />
             </div>

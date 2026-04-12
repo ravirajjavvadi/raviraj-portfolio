@@ -8,7 +8,7 @@ async function main() {
   console.log('🌱 Seeding database...')
 
   // Admin user
-  const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'Admin@JR2024', 12)
+  const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'Sandhya@5974', 12)
   await prisma.user.upsert({
     where: { email: process.env.ADMIN_EMAIL || 'ravirajjavvadi@gmail.com' },
     update: {},
@@ -99,7 +99,7 @@ async function main() {
   console.log('✅ Site config seeded')
 
   console.log('\n🚀 Database seeded successfully!')
-  console.log('👤 Admin login: ravirajjavvadi@gmail.com / Admin@JR2024')
+  console.log('👤 Admin login: ravirajjavvadi@gmail.com / [New Password]')
 }
 
 main()
