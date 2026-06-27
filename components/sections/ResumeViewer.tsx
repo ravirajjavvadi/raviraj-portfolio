@@ -104,13 +104,11 @@ export function ResumeViewer({ resumeUrl }: { resumeUrl: string }) {
             dragElastic={0.1}
             animate={{ scale }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="relative will-change-transform shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10"
+            className="relative will-change-transform shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10 flex items-center justify-center"
             style={{ 
-              maxWidth: '90vw', 
-              maxHeight: '80vh',
-              width: 'auto',
-              height: 'auto',
-              aspectRatio: '1/1.414', // A4 proportion approx
+              width: '100%',
+              height: '100%',
+              maxHeight: '90vh',
             }}
           >
             {/* If the URL is just a string pointing to an image, render standard img to support external blobs/drive links easily */}
@@ -118,7 +116,7 @@ export function ResumeViewer({ resumeUrl }: { resumeUrl: string }) {
             <img 
               src={resumeUrl} 
               alt="Resume" 
-              className="w-full h-full object-contain pointer-events-none"
+              className="max-w-full max-h-full object-contain pointer-events-none"
               onError={(e) => {
                 // Fallback for non-image links (e.g. standard PDF URL)
                 e.currentTarget.style.display = 'none';
