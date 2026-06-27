@@ -7,11 +7,10 @@ import { usePathname } from 'next/navigation'
 const LINKS = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/projects', icon: FileCode2, label: 'Projects' },
-  { href: '/admin/skills', icon: Zap, label: 'Skills' },
   { href: '/admin/blog', icon: Image, label: 'Blog' },
-  { href: '/admin/messages', icon: MessageSquare, label: 'Messages' },
   { href: '/admin/settings', icon: SettingsIcon, label: 'Settings' },
 ]
+
 
 export function Sidebar() {
   const currentPath = usePathname() || ''

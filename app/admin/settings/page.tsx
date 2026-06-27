@@ -120,24 +120,36 @@ export default function SettingsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // Save to SiteConfig API
-    const savePromise = fetch('/api/config', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        key: 'hero_profile',
-        value: {
-          type: configType,
-          text: configText,
-          theme: configTheme,
-          imageUrl: profileImage
-        }
+    // Save both configs
+    const savePromise = Promise.all([
+      fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: 'hero_profile',
+          value: {
+            type: configType,
+            text: configText,
+            theme: configTheme,
+            imageUrl: profileImage
+          }
+        })
+      }),
+      fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: 'resume_url',
+          value: resumeUrl
+        })
       })
+    ]).then(responses => {
+      if (responses.some(res => !res.ok)) throw new Error('Failed to save settings')
     })
 
     toast.promise(savePromise, {
       loading: 'Saving configuration...',
-      success: 'Hero Profile & Settings saved successfully!',
+      success: 'Settings saved successfully!',
       error: 'Failed to save settings.'
     })
   }
@@ -315,27 +327,17 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-mono text-text-muted">CV / Resume Upload (PDF)</label>
-              <div 
-                onClick={() => resumeInputRef.current?.click()}
-                className="border-2 border-dashed border-white/10 rounded-xl p-6 flex flex-col items-center justify-center hover:bg-white/5 hover:border-white/20 transition-all cursor-pointer group relative overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-neon-cyan/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Upload className="w-6 h-6 text-text-muted mb-2 group-hover:text-neon-cyan transition-colors" />
-                <p className="text-sm text-white font-medium group-hover:text-neon-cyan transition-colors">Click to upload resume</p>
-                <p className="text-[10px] font-mono text-text-muted mt-1 uppercase tracking-tight">
-                  Currently active: <span className="text-neon-purple">
-                    {typeof resumeUrl === 'string' ? resumeUrl.split('/').pop() : 'resume.pdf'}
-                  </span>
-                </p>
-                <input 
-                  type="file" 
-                  ref={resumeInputRef} 
-                  onChange={handleResumeUpload} 
-                  accept=".pdf" 
-                  className="hidden" 
-                />
-              </div>
+              <label className="text-xs font-mono text-text-muted">CV / Resume Link (Google Drive / Cloud)</label>
+              <input 
+                type="url" 
+                value={resumeUrl}
+                onChange={(e) => setResumeUrl(e.target.value)}
+                placeholder="https://drive.google.com/file/d/..."
+                className="w-full bg-bg/50 border border-white/10 rounded-lg py-3 px-4 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors" 
+              />
+              <p className="text-[10px] text-text-muted font-mono mt-1">
+                Tip: Paste a stable cloud link (like Google Drive) since direct file uploads are restricted on Vercel.
+              </p>
             </div>
 
             <div className="pt-4 border-t border-white/10 flex justify-end">
