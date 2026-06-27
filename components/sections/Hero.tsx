@@ -8,6 +8,7 @@ import { PERSONAL_INFO, STATS } from '@/constants/data'
 import CountUp from 'react-countup'
 import { useInView } from 'react-intersection-observer'
 import Image from 'next/image'
+import Link from 'next/link'
 
 export interface HeroProfileConfig {
   type: string
@@ -136,10 +137,10 @@ export function HeroSection({ heroProfile, resumeUrl }: { heroProfile?: HeroProf
                 <ChevronRight className="w-4 h-4" />
                 View My Work
               </a>
-              <a href={resumeUrl || "/resume.pdf"} target="_blank" rel="noopener noreferrer" className="btn-neon btn-neon-outline gap-2">
+              <Link href="/resume" className="btn-neon btn-neon-outline gap-2">
                 <Download className="w-4 h-4" />
                 View Resume
-              </a>
+              </Link>
             </motion.div>
 
             {/* Social Links */}
