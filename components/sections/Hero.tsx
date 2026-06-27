@@ -16,7 +16,7 @@ export interface HeroProfileConfig {
   imageUrl?: string
 }
 
-export function HeroSection({ heroProfile }: { heroProfile?: HeroProfileConfig }) {
+export function HeroSection({ heroProfile, resumeUrl }: { heroProfile?: HeroProfileConfig, resumeUrl?: string }) {
   // Safe defaults just in case
   const config = heroProfile || { type: 'TEXT', text: 'RR', theme: 'neon-cyan' }
 
@@ -136,9 +136,9 @@ export function HeroSection({ heroProfile }: { heroProfile?: HeroProfileConfig }
                 <ChevronRight className="w-4 h-4" />
                 View My Work
               </a>
-              <a href="/resume.pdf" download className="btn-neon btn-neon-outline gap-2">
+              <a href={resumeUrl || "/resume.pdf"} target="_blank" rel="noopener noreferrer" className="btn-neon btn-neon-outline gap-2">
                 <Download className="w-4 h-4" />
-                Download Resume
+                View Resume
               </a>
             </motion.div>
 
