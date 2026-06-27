@@ -329,10 +329,10 @@ export default function SettingsPage() {
             <div className="space-y-2">
               <label className="text-xs font-mono text-text-muted">CV / Resume Link (Google Drive / Cloud)</label>
               <input 
-                type="url" 
+                type="text" 
                 value={resumeUrl}
                 onChange={(e) => setResumeUrl(e.target.value)}
-                placeholder="https://drive.google.com/file/d/..."
+                placeholder="https://drive.google.com/file/d/... or /resume.jpg"
                 className="w-full bg-bg/50 border border-white/10 rounded-lg py-3 px-4 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors" 
               />
               <p className="text-[10px] text-text-muted font-mono mt-1">
