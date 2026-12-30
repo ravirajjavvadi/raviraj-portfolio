@@ -22,53 +22,61 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+const OG_IMAGE_URL = 'https://ravirajjavvadi.vercel.app/og-solar.jpg'
+
 export const metadata: Metadata = {
   title: {
-    default: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
+    default: 'Javvadi Ravi Raj — Founder & CTO of KEVRYN TECHNOLOGIES',
     template: '%s | Javvadi Ravi Raj',
   },
-  description: 'Full Stack Developer, AI Enthusiast, and Founder of JR Tech Solutions. Transforming Ideas into Intelligent Digital Solutions.',
+  description:
+    'Founder & CTO of KEVRYN TECHNOLOGIES. AI Automation Engineer, Agentic AI Developer, and Full Stack Engineer building intelligent software products and services.',
   keywords: [
     'Javvadi Ravi Raj',
+    'KEVRYN TECHNOLOGIES',
+    'Founder and CTO',
+    'AI Automation Engineer',
+    'Agentic AI Developer',
     'Full Stack Developer',
-    'AI Developer',
     'Next.js Developer',
-    'React Developer',
-    'JR Tech Solutions',
     'Hyderabad Developer',
     'Portfolio',
   ],
   authors: [{ name: 'Javvadi Ravi Raj', url: 'https://ravirajjavvadi.vercel.app' }],
   creator: 'Javvadi Ravi Raj',
+  metadataBase: new URL('https://ravirajjavvadi.vercel.app'),
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     url: 'https://ravirajjavvadi.vercel.app',
-    title: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
-    description: 'Transforming Ideas into Intelligent Digital Solutions.',
-    siteName: 'Javvadi Ravi Raj Portfolio',
+    title: 'Javvadi Ravi Raj — Founder & CTO of KEVRYN TECHNOLOGIES',
+    description:
+      "I don't just write code — I engineer intelligent solutions that define the future.",
+    siteName: 'Javvadi Ravi Raj',
     images: [
       {
-        url: '/og-image.png',
+        url: OG_IMAGE_URL,
+        secureUrl: OG_IMAGE_URL,
         width: 1200,
         height: 630,
-        alt: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
+        type: 'image/jpeg',
+        alt: 'Javvadi Ravi Raj — Founder & CTO of KEVRYN TECHNOLOGIES',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Javvadi Ravi Raj — AI-Powered Full Stack Developer',
-    description: 'Transforming Ideas into Intelligent Digital Solutions.',
+    title: 'Javvadi Ravi Raj — Founder & CTO of KEVRYN TECHNOLOGIES',
+    description:
+      "I don't just write code — I engineer intelligent solutions that define the future.",
     creator: '@ravirajjavvadi',
-    images: ['/og-image.png'],
+    images: [OG_IMAGE_URL],
   },
   robots: { index: true, follow: true },
-  metadataBase: new URL('https://ravirajjavvadi.vercel.app'),
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0A0A0A',
+  themeColor: '#050505',
   width: 'device-width',
   initialScale: 1,
 }
