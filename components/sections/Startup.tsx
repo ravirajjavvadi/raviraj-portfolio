@@ -1,113 +1,113 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
 import { STARTUP_INFO } from '@/constants/data'
-import { Rocket, Target, Globe, Zap, ArrowRight } from 'lucide-react'
+import { Rocket, Target, Globe, Zap, ArrowUpRight, CheckCircle2 } from 'lucide-react'
+import { playClick, playHover } from '@/lib/sound'
 
 export function StartupSection() {
-  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true })
-
   return (
-    <section id="startup" className="relative py-32 overflow-hidden border-t border-white/5">
-      {/* Cinematic Background */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-bg opacity-90 z-10" />
+    <section id="startup" className="section-base relative overflow-hidden border-t border-white/[0.06]">
+      {/* Moving Perspective Solar Cyber-Floor */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,107,0,0.12),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(251,191,36,0.08),transparent_50%)]" />
         <div
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-x-0 bottom-0 h-72 opacity-20"
           style={{
-            backgroundImage: `radial-gradient(circle at 50% 50%, rgba(0, 245, 255, 0.15) 0%, transparent 50%),
-                             radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.15) 0%, transparent 50%)`,
-          }}
-        />
-        {/* Animated grid perspective */}
-        <div 
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '40px 40px',
-            transform: 'perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px)',
+            backgroundImage:
+              'linear-gradient(rgba(255,107,0,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,107,0,0.35) 1px, transparent 1px)',
+            backgroundSize: '42px 42px',
+            transform: 'perspective(460px) rotateX(62deg)',
+            transformOrigin: 'bottom center',
+            maskImage: 'linear-gradient(to top, black 10%, transparent 90%)',
+            WebkitMaskImage: 'linear-gradient(to top, black 10%, transparent 90%)',
           }}
         />
       </div>
 
-      <div className="relative z-20 max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          
-          {/* Left: Branding & Vision */}
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          {/* Left: Vision & Mission */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
+            initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm border border-neon-cyan/30 bg-neon-cyan/5 text-neon-cyan text-xs font-mono mb-8 uppercase tracking-widest">
-              <Rocket className="w-3 h-3" /> Founded {STARTUP_INFO.founded}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6B00]/35 bg-[#FF6B00]/10 text-[#FF8A33] text-[11px] font-mono mb-6 uppercase tracking-widest">
+              <Rocket className="w-3.5 h-3.5" /> Founded {STARTUP_INFO.founded} · {STARTUP_INFO.location}
             </div>
-            
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black font-grotesk tracking-tighter mb-4">
-              <span className="text-white">JR Tech</span><br />
-              <span className="gradient-text">Solutions</span>
+
+            <h2 className="font-grotesk font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.02] mb-4">
+              <span className="text-white">JR Tech</span>{' '}
+              <span className="gradient-text block">Solutions</span>
             </h2>
-            
-            <p className="text-xl font-mono text-neon-purple mb-8">
-              &quot; {STARTUP_INFO.tagline} &quot;
+
+            <p className="text-base sm:text-lg font-mono text-[#FBBF24] mb-8">
+              &quot;{STARTUP_INFO.tagline}&quot;
             </p>
 
-            <div className="space-y-6">
-              <div className="glass-card border-none bg-white/5 p-6 rounded-2xl border-l-2 border-l-neon-cyan">
-                <h4 className="flex items-center gap-2 font-grotesk font-bold text-white mb-2">
-                  <Target className="w-4 h-4 text-neon-cyan" /> Mission
-                </h4>
-                <p className="text-text-secondary text-sm leading-relaxed">{STARTUP_INFO.mission}</p>
+            <div className="space-y-4">
+              <div onMouseEnter={playHover} className="spotlight-card p-5 sm:p-6 border-l-2 border-l-[#FF6B00]">
+                <h3 className="flex items-center gap-2 font-grotesk font-bold text-white mb-1.5 text-base">
+                  <Target className="w-4 h-4 text-[#FF6B00]" /> Mission
+                </h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">{STARTUP_INFO.mission}</p>
               </div>
-              
-              <div className="glass-card border-none bg-white/5 p-6 rounded-2xl border-l-2 border-l-neon-purple">
-                <h4 className="flex items-center gap-2 font-grotesk font-bold text-white mb-2">
-                  <Globe className="w-4 h-4 text-neon-purple" /> Vision
-                </h4>
-                <p className="text-text-secondary text-sm leading-relaxed">{STARTUP_INFO.vision}</p>
+
+              <div onMouseEnter={playHover} className="spotlight-card p-5 sm:p-6 border-l-2 border-l-[#FBBF24]">
+                <h3 className="flex items-center gap-2 font-grotesk font-bold text-white mb-1.5 text-base">
+                  <Globe className="w-4 h-4 text-[#FBBF24]" /> Vision
+                </h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">{STARTUP_INFO.vision}</p>
               </div>
             </div>
-            
-            <button className="mt-8 flex items-center gap-2 text-sm font-mono text-text-muted hover:text-neon-cyan transition-colors group">
-              Explore the JR ecosystem <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
+
+            <a
+              href="#contact"
+              onClick={playClick}
+              onMouseEnter={playHover}
+              className="btn-neon btn-neon-primary mt-8"
+            >
+              Partner With JR Tech <ArrowUpRight className="w-4 h-4" />
+            </a>
           </motion.div>
 
-          {/* Right: Goals Roadmap */}
-          <div ref={ref} className="relative">
-            {/* Holographic wrapper */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-neon-cyan/10 to-neon-purple/10 rounded-3xl blur-xl" />
-            
-            <div className="relative glass-card border border-white/10 rounded-3xl p-8 bg-bg/80 backdrop-blur-2xl overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink" />
-              
-              <h3 className="font-grotesk font-bold text-xl text-white mb-8 flex items-center gap-3">
-                <Zap className="w-5 h-5 text-neon-pink" /> Strategic Goals
+          {/* Right: Roadmap Command Deck */}
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6 }}
+            className="spotlight-card p-6 sm:p-8"
+          >
+            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF6B00] via-[#FBBF24] to-transparent" />
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/[0.07]">
+              <h3 className="font-grotesk font-bold text-xl text-white flex items-center gap-2.5">
+                <Zap className="w-5 h-5 text-[#FF6B00]" /> Strategic Roadmap
               </h3>
-
-              <div className="space-y-6 relative">
-                <div className="absolute left-2.5 top-2 bottom-2 w-px bg-white/10" />
-                
-                {STARTUP_INFO.goals.map((goal, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={inView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: i * 0.15 + 0.3 }}
-                    className="flex items-start gap-4 relative z-10"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-bg border-2 border-neon-cyan flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-text-secondary w-full glass-card border border-white/5 p-3 rounded-lg group hover:border-neon-cyan/30 transition-colors">
-                      {goal}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#34D399]">
+                Executing
+              </span>
             </div>
-          </div>
 
+            <div className="space-y-3.5">
+              {STARTUP_INFO.goals.map((goal, i) => (
+                <motion.div
+                  key={goal}
+                  initial={{ opacity: 0, x: 16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ delay: i * 0.08 }}
+                  onMouseEnter={playHover}
+                  className="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.06] hover:border-[#FF6B00]/35 transition-colors"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                  <span className="text-sm text-zinc-200 leading-snug">{goal}</span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

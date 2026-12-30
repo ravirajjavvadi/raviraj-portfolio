@@ -6,6 +6,13 @@ export default withAuth(
     const token = req.nextauth.token
     const { pathname } = req.nextUrl
 
+    if (pathname.startsWith('/api/admin')) {
+      if (!token || (token as any).role !== 'ADMIN') {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
+      return NextResponse.next()
+    }
+
     if (pathname.startsWith('/admin/login')) {
       return NextResponse.next()
     }
@@ -18,11 +25,11 @@ export default withAuth(
   },
   {
     callbacks: {
-      authorized: () => true, // Let the middleware function handle logic
+      authorized: () => true,
     },
   }
 )
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/api/admin/:path*'],
 }

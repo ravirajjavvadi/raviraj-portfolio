@@ -24,26 +24,35 @@ export default function SettingsPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const resumeInputRef = useRef<HTMLInputElement>(null)
-  const [resumeUrl, setResumeUrl] = useState('/resume.pdf')
+  const [displayName, setDisplayName] = useState('Javvadi Ravi Raj')
+  const [role, setRole] = useState('AI-Powered Full Stack Developer')
+  const [tagline, setTagline] = useState("I don't just write code — I engineer intelligent solutions that define the future.")
+  const [resumeUrl, setResumeUrl] = useState('/resume.jpg')
 
   useEffect(() => {
-    // Fetch multiple configs
     const fetchConfigs = async () => {
       try {
-        const [heroRes, resumeRes] = await Promise.all([
-          fetch('/api/config?key=hero_profile').then(r => r.json()),
-          fetch('/api/config?key=resume_url').then(r => r.json())
+        const [heroRes, resumeRes, identityRes] = await Promise.all([
+          fetch('/api/config?key=hero_profile').then((r) => (r.ok ? r.json() : null)),
+          fetch('/api/config?key=resume_url').then((r) => (r.ok ? r.json() : null)),
+          fetch('/api/config?key=site_identity').then((r) => (r.ok ? r.json() : null)),
         ])
 
-        if (heroRes) {
+        if (heroRes && typeof heroRes === 'object') {
           setConfigType(heroRes.type || 'TEXT')
           setConfigText(heroRes.text || 'RR')
           setConfigTheme(heroRes.theme || 'neon-cyan')
           if (heroRes.imageUrl) setProfileImage(heroRes.imageUrl)
         }
-        
-        if (resumeRes) {
+
+        if (typeof resumeRes === 'string' && resumeRes.trim()) {
           setResumeUrl(resumeRes)
+        }
+
+        if (identityRes && typeof identityRes === 'object') {
+          if (identityRes.name) setDisplayName(identityRes.name)
+          if (identityRes.role) setRole(identityRes.role)
+          if (identityRes.tagline) setTagline(identityRes.tagline)
         }
       } catch (err) {
         console.error(err)
@@ -106,21 +115,36 @@ export default function SettingsPage() {
     try {
       setUploading(true)
       const croppedImage = await getCroppedImg(cropImageSrc, croppedAreaPixels)
-      setProfileImage(croppedImage)
+      const blob = await fetch(croppedImage).then((r) => r.blob())
+      const formData = new FormData()
+      formData.append('file', blob, 'avatar.jpg')
+
+      const res = await fetch('/api/admin/upload/avatar', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (res.ok) {
+        const data = await res.json()
+        setProfileImage(data.url)
+        toast.success('Avatar uploaded to cloud and applied!')
+      } else {
+        const err = await res.json().catch(() => ({}))
+        setProfileImage(croppedImage)
+        toast.error(err.error || 'Cloud upload unavailable — preview applied locally')
+      }
       setCropImageSrc(null)
-      setUploading(false)
-      toast.success("Profile photo cropped and applied!")
     } catch (e) {
       console.error(e)
-      toast.error("Failed to crop image")
+      toast.error('Failed to crop image')
+    } finally {
       setUploading(false)
     }
   }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    // Save both configs
+
     const savePromise = Promise.all([
       fetch('/api/config', {
         method: 'PUT',
@@ -131,26 +155,43 @@ export default function SettingsPage() {
             type: configType,
             text: configText,
             theme: configTheme,
-            imageUrl: profileImage
-          }
-        })
+            imageUrl: profileImage.startsWith('data:') ? undefined : profileImage,
+          },
+        }),
       }),
       fetch('/api/config', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           key: 'resume_url',
-          value: resumeUrl
-        })
-      })
-    ]).then(responses => {
-      if (responses.some(res => !res.ok)) throw new Error('Failed to save settings')
+          value: resumeUrl.trim(),
+        }),
+      }),
+      fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: 'site_identity',
+          value: {
+            name: displayName.trim(),
+            role: role.trim(),
+            tagline: tagline.trim(),
+          },
+        }),
+      }),
+    ]).then(async (responses) => {
+      for (const res of responses) {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}))
+          throw new Error(data.error || 'Failed to save settings')
+        }
+      }
     })
 
     toast.promise(savePromise, {
       loading: 'Saving configuration...',
-      success: 'Settings saved successfully!',
-      error: 'Failed to save settings.'
+      success: 'Settings saved & synced!',
+      error: (err) => err.message || 'Failed to save settings.',
     })
   }
 
@@ -313,17 +354,32 @@ export default function SettingsPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-xs font-mono text-text-muted">Display Name</label>
-                <input type="text" defaultValue="Javvadi Ravi Raj" className="w-full bg-bg/50 border border-white/10 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors" />
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full bg-bg/50 border border-white/10 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors"
+                />
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-mono text-text-muted">Role</label>
-                <input type="text" defaultValue="AI-Powered Full Stack Developer" className="w-full bg-bg/50 border border-white/10 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors" />
+                <input
+                  type="text"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="w-full bg-bg/50 border border-white/10 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors"
+                />
               </div>
             </div>
 
             <div className="space-y-2">
               <label className="text-xs font-mono text-text-muted">Hero Tagline</label>
-              <textarea rows={2} defaultValue="I don't just write code — I engineer intelligent solutions that define the future." className="w-full bg-bg/50 border border-white/10 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors resize-none" />
+              <textarea
+                rows={2}
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="w-full bg-bg/50 border border-white/10 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-neon-cyan transition-colors resize-none"
+              />
             </div>
 
             <div className="space-y-2">

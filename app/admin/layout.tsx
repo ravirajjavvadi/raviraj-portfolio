@@ -14,7 +14,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-bg">
       <Sidebar />
-      <main className="lg:ml-64 p-4 lg:p-8 min-h-screen transition-all">
+      <main className="lg:ml-64 pt-20 pb-10 px-4 sm:px-6 lg:pt-8 lg:px-8 min-h-screen transition-all">
         {children}
       </main>
     </div>

@@ -11,20 +11,32 @@ const config: Config = {
     extend: {
       colors: {
         bg: {
-          DEFAULT: '#0A0A0A',
-          secondary: '#111111',
-          card: '#161616',
+          DEFAULT: '#050505',
+          secondary: '#0B0B0D',
+          card: '#111113',
+          elevated: '#18181B',
         },
+        ember: {
+          DEFAULT: '#FF6B00',
+          light: '#FF8A33',
+          dim: '#C25100',
+        },
+        gold: {
+          DEFAULT: '#FBBF24',
+          light: '#FCD34D',
+          dim: '#D97706',
+        },
+        // Legacy semantic aliases mapped cleanly to Solar Ember palette
         neon: {
-          cyan: '#00F5FF',
-          purple: '#7C3AED',
-          pink: '#FF2E63',
-          green: '#00FF88',
+          cyan: '#FF6B00',
+          purple: '#FBBF24',
+          pink: '#FB7185',
+          green: '#10B981',
         },
         text: {
-          primary: '#E5E7EB',
-          secondary: '#9CA3AF',
-          muted: '#6B7280',
+          primary: '#F8FAFC',
+          secondary: '#A1A1AA',
+          muted: '#71717A',
         },
       },
       fontFamily: {
@@ -34,36 +46,32 @@ const config: Config = {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'neon-gradient': 'linear-gradient(135deg, #00F5FF, #7C3AED, #FF2E63)',
-        'cyber-grid': 'linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px)',
+        'neon-gradient': 'linear-gradient(135deg, #FF6B00, #FBBF24, #F97316)',
+        'ember-gradient': 'linear-gradient(135deg, #FF6B00 0%, #FBBF24 100%)',
+        'cyber-grid':
+          'linear-gradient(rgba(255,107,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,107,0,0.04) 1px, transparent 1px)',
       },
       backgroundSize: {
-        'grid-sm': '30px 30px',
-        'grid-md': '60px 60px',
+        'grid-sm': '28px 28px',
+        'grid-md': '56px 56px',
       },
       animation: {
-        'glow-pulse': 'glowPulse 2s ease-in-out infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'shimmer': 'shimmer 2.5s linear infinite',
+        'glow-pulse': 'glowPulse 2.8s ease-in-out infinite',
+        float: 'float 7s ease-in-out infinite',
+        shimmer: 'shimmer 2.8s linear infinite',
         'gradient-shift': 'gradientShift 6s ease infinite',
-        'neon-flicker': 'neonFlicker 3s ease-in-out infinite',
-        'scan-line': 'scanLine 3s linear infinite',
-        'orbit': 'orbit 8s linear infinite',
-        'spin-slow': 'spin 12s linear infinite',
-        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
-        'slide-up': 'slideUp 0.5s ease-out',
-        'fade-in': 'fadeIn 0.6s ease-out',
-        'matrix': 'matrix 20s linear infinite',
-        'typing': 'typing 3.5s steps(40, end), blink 0.75s step-end infinite',
+        'spin-slow': 'spin 16s linear infinite',
+        'marquee-slow': 'marquee 28s linear infinite',
+        'pulse-ring': 'pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite',
       },
       keyframes: {
         glowPulse: {
-          '0%, 100%': { boxShadow: '0 0 20px rgba(0,245,255,0.3)' },
-          '50%': { boxShadow: '0 0 40px rgba(0,245,255,0.6), 0 0 80px rgba(0,245,255,0.2)' },
+          '0%, 100%': { boxShadow: '0 0 24px rgba(255,107,0,0.22)' },
+          '50%': { boxShadow: '0 0 42px rgba(255,107,0,0.48), 0 0 80px rgba(251,191,36,0.16)' },
         },
         float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
+          '0%, 100%': { transform: 'translate3d(0, 0px, 0)' },
+          '50%': { transform: 'translate3d(0, -14px, 0)' },
         },
         shimmer: {
           '0%': { backgroundPosition: '-200% center' },
@@ -73,64 +81,35 @@ const config: Config = {
           '0%, 100%': { backgroundPosition: '0% 50%' },
           '50%': { backgroundPosition: '100% 50%' },
         },
-        neonFlicker: {
-          '0%, 19%, 21%, 23%, 25%, 54%, 56%, 100%': { opacity: '1' },
-          '20%, 24%, 55%': { opacity: '0.4' },
+        marquee: {
+          '0%': { transform: 'translate3d(0, 0, 0)' },
+          '100%': { transform: 'translate3d(-50%, 0, 0)' },
         },
-        scanLine: {
-          '0%': { transform: 'translateY(-100%)' },
-          '100%': { transform: 'translateY(100vh)' },
-        },
-        orbit: {
-          '0%': { transform: 'rotate(0deg) translateX(80px) rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg) translateX(80px) rotate(-360deg)' },
-        },
-        pulseGlow: {
-          '0%, 100%': { opacity: '1', filter: 'brightness(1)' },
-          '50%': { opacity: '0.8', filter: 'brightness(1.3)' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        matrix: {
-          '0%': { transform: 'translateY(-100%)' },
-          '100%': { transform: 'translateY(100vh)' },
-        },
-        typing: {
-          from: { width: '0' },
-          to: { width: '100%' },
-        },
-        blink: {
-          '0%, 100%': { borderColor: 'transparent' },
-          '50%': { borderColor: '#00F5FF' },
+        pulseRing: {
+          '0%': { transform: 'scale(0.9)', opacity: '0.8' },
+          '100%': { transform: 'scale(1.8)', opacity: '0' },
         },
       },
       boxShadow: {
-        'neon-cyan': '0 0 20px rgba(0,245,255,0.3), 0 0 60px rgba(0,245,255,0.1)',
-        'neon-purple': '0 0 20px rgba(124,58,237,0.3), 0 0 60px rgba(124,58,237,0.1)',
-        'neon-pink': '0 0 20px rgba(255,46,99,0.3), 0 0 60px rgba(255,46,99,0.1)',
-        'neon-strong': '0 0 30px rgba(0,245,255,0.5), 0 0 80px rgba(0,245,255,0.2), inset 0 0 30px rgba(0,245,255,0.05)',
-        'glass': '0 8px 32px rgba(0,0,0,0.4)',
-        'card-hover': '0 20px 60px rgba(0,245,255,0.15)',
+        'neon-cyan': '0 0 24px rgba(255,107,0,0.28), 0 0 60px rgba(255,107,0,0.09)',
+        'neon-purple': '0 0 24px rgba(251,191,36,0.25), 0 0 60px rgba(251,191,36,0.08)',
+        'neon-pink': '0 0 24px rgba(251,113,133,0.25)',
+        'neon-strong': '0 0 36px rgba(255,107,0,0.42), 0 0 90px rgba(251,191,36,0.14)',
+        ember: '0 8px 32px rgba(255,107,0,0.28)',
+        glass: '0 12px 40px rgba(0,0,0,0.55)',
+        'card-hover': '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,107,0,0.28)',
       },
       backdropBlur: {
         xs: '2px',
         '2xl': '40px',
       },
       transitionTimingFunction: {
-        'spring': 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        spring: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+        smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },
-  plugins: [
-    require('@tailwindcss/typography'),
-  ],
+  plugins: [require('@tailwindcss/typography')],
 }
 
 export default config

@@ -187,21 +187,7 @@ export const PROJECTS_DATA = [
     githubUrl: 'https://github.com/ravirajjavvadi',
     liveUrl: '',
     images: [],
-    order: 1,
-  },
-  {
-    title: 'AI IDE Agent (Kevryn)',
-    slug: 'ai-ide-agent-kevryn',
-    description: 'AI-powered development environment automating coding workflows with real-time code suggestions and direct deployment.',
-    longDesc: `An AI-powered coding platform that automates development workflows, enabling code generation and instant direct deployment. Boosted developer productivity by integrating advanced automation, real-time AI code suggestions, and full agentic AI support. Features Monaco editor integration, file management, and intelligent coding assistance all in one powerful place.`,
-    techStack: ['Next.js', 'TypeScript', 'Monaco Editor', 'AI', 'Node.js'],
-    category: 'ai',
-    featured: true,
-    status: 'live',
-    githubUrl: 'https://github.com/ravirajjavvadi',
-    liveUrl: 'http://kevryn-ide.pages.dev/',
-    images: [],
-    order: 2,
+    order: 6,
   },
   {
     title: 'Sarathi Emergency Navigation',
@@ -216,7 +202,7 @@ export const PROJECTS_DATA = [
     liveUrl: 'http://sarathi-emergency.vercel.app/',
     apkUrl: '/sarathi-emergency.apk',
     images: [],
-    order: 3,
+    order: 7,
   },
   {
     title: 'Enhanced 2048 Game',
@@ -230,7 +216,7 @@ export const PROJECTS_DATA = [
     githubUrl: 'https://github.com/ravirajjavvadi',
     liveUrl: '',
     images: [],
-    order: 4,
+    order: 8,
   },
   {
     title: 'E-Commerce Platform',
@@ -244,7 +230,7 @@ export const PROJECTS_DATA = [
     githubUrl: 'https://github.com/ravirajjavvadi',
     liveUrl: '',
     images: [],
-    order: 5,
+    order: 9,
   },
   {
     title: 'Fast Billing — Cafeteria POS',
@@ -258,7 +244,7 @@ export const PROJECTS_DATA = [
     githubUrl: 'https://github.com/ravirajjavvadi',
     liveUrl: '',
     images: [],
-    order: 6,
+    order: 10,
   },
 ]
 

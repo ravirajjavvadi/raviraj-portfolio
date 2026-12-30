@@ -1,139 +1,234 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-import CountUp from 'react-countup'
-import { PERSONAL_INFO, EDUCATION, STATS, EXPERIENCE_TIMELINE } from '@/constants/data'
-import { GraduationCap, MapPin, Calendar, Award } from 'lucide-react'
+import { PERSONAL_INFO, EDUCATION } from '@/constants/data'
+import { GraduationCap, MapPin, Copy, Check, Clock, Rocket, Sparkles } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { playClick, playHover } from '@/lib/sound'
 
-function FadeIn({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.4, 0, 0.2, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  )
-}
+const FOCUS_TICKER = [
+  'Agentic AI Systems',
+  'Next.js Architecture',
+  'RAG Pipelines',
+  'Workflow Automation',
+  'Local-First LLMs',
+  'Full-Stack Engineering',
+]
 
 export function AboutSection() {
-  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true })
+  const [time, setTime] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    const tick = () => {
+      try {
+        setTime(
+          new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+          }).format(new Date())
+        )
+      } catch {
+        setTime('--:--')
+      }
+    }
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  const copyEmail = async () => {
+    playClick()
+    try {
+      await navigator.clipboard.writeText(PERSONAL_INFO.email)
+      setCopied(true)
+      toast.success('Email copied to clipboard!')
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error('Could not copy email')
+    }
+  }
 
   return (
-    <section id="about" className="section-base relative">
-      {/* Subtle background accent */}
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-radial from-neon-purple/5 to-transparent opacity-50 pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Section header */}
-        <FadeIn className="text-center mb-16">
-          <div className="section-label justify-center">01 // ABOUT ME</div>
-          <h2 className="section-title">
-            The Mind Behind the{' '}
-            <span className="gradient-text">Code</span>
+    <section id="about" className="section-base relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          className="text-center mb-12 sm:mb-16"
+        >
+          <div className="section-label justify-center">01 // ABOUT</div>
+          <h2 className="section-title text-[#F8FAFC]">
+            The Mind Behind the <span className="gradient-text">Systems</span>
           </h2>
-          <p className="section-subtitle mx-auto mt-4">
-            AI-Powered developer on a mission to engineer the future.
+          <p className="section-subtitle mt-3">
+            Engineering autonomous AI products, automation pipelines, and full-stack experiences from Hyderabad.
           </p>
-        </FadeIn>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          {/* Left: Bio */}
-          <div>
-            <FadeIn delay={0.1}>
-              <div className="glass-card p-8 rounded-2xl border border-white/5 mb-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center text-2xl font-black text-black font-grotesk">
-                    RR
-                  </div>
-                  <div>
-                    <h3 className="font-grotesk font-bold text-lg text-white">Javvadi Ravi Raj</h3>
-                    <p className="text-neon-cyan text-sm font-mono">AI-Powered Full Stack Developer</p>
-                  </div>
-                </div>
-                <div className="space-y-4 text-text-secondary text-sm leading-relaxed">
-                  {PERSONAL_INFO.bio.split('\n\n').map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
-                <div className="mt-6 grid grid-cols-2 gap-3 text-xs text-text-muted font-mono">
-                  <div className="flex items-center gap-2"><MapPin className="w-3 h-3 text-neon-cyan" /> Hyderabad, India</div>
-                  <div className="flex items-center gap-2"><Award className="w-3 h-3 text-neon-pink" /> CGPA: 8.87</div>
-                  <div className="flex items-center gap-2"><GraduationCap className="w-3 h-3 text-neon-purple" /> Ace Engineering College</div>
-                  <div className="flex items-center gap-2">🏢 JR Tech Solutions</div>
-                </div>
+        {/* 6-Tile Asymmetric Bento Identity Matrix */}
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 sm:gap-5">
+          {/* Tile 1: Bio Hero Card (4 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            onMouseEnter={playHover}
+            className="spotlight-card md:col-span-4 p-6 sm:p-8 flex flex-col justify-between"
+          >
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#FF6B00] to-[#FBBF24] flex items-center justify-center font-grotesk font-black text-xl text-[#050505] shrink-0 shadow-[0_0_24px_rgba(255,107,0,0.3)]">
+                RR
               </div>
-            </FadeIn>
-
-            {/* Stats */}
-            <FadeIn delay={0.2}>
-              <div ref={ref} className="grid grid-cols-2 gap-4">
-                {STATS.map((stat, i) => (
-                  <div key={stat.label} className="glass-card border border-white/5 rounded-xl p-5 text-center group hover:border-neon-cyan/20 transition-all">
-                    <div className="text-3xl font-black font-grotesk gradient-text mb-1">
-                      {inView ? <CountUp end={stat.value} duration={2} suffix={stat.suffix} /> : '0'}
-                    </div>
-                    <div className="text-text-muted text-xs">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </FadeIn>
-          </div>
-
-          {/* Right: Education Timeline */}
-          <div>
-            <FadeIn delay={0.1}>
-              <h3 className="font-grotesk font-bold text-xl text-white mb-8 flex items-center gap-3">
-                <GraduationCap className="w-5 h-5 text-neon-cyan" />
-                Education Journey
-              </h3>
-            </FadeIn>
-            <div className="relative">
-              {/* Timeline line */}
-              <div className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-neon-cyan/50 via-neon-purple/30 to-transparent" />
-
-              <div className="space-y-8">
-                {EDUCATION.map((edu, i) => (
-                  <FadeIn key={i} delay={i * 0.15}>
-                    <div className="relative pl-16">
-                      {/* Icon dot */}
-                      <div className={`absolute left-0 w-12 h-12 rounded-xl flex items-center justify-center text-xl ${
-                        edu.current ? 'bg-neon-cyan/10 border border-neon-cyan/30' : 'glass-card border border-white/5'
-                      }`}>
-                        {edu.icon}
-                      </div>
-                      {edu.current && (
-                        <div className="absolute left-9 top-0 w-2 h-2 rounded-full bg-neon-green animate-pulse" />
-                      )}
-                      <div className={`glass-card border rounded-xl p-5 transition-all ${edu.current ? 'border-neon-cyan/20' : 'border-white/5'}`}>
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <div>
-                            <h4 className="font-grotesk font-semibold text-white text-sm">{edu.degree}</h4>
-                            <p className="text-neon-cyan text-xs font-mono">{edu.institution}</p>
-                          </div>
-                          {edu.current && (
-                            <span className="px-2 py-0.5 rounded-full text-xs bg-neon-green/10 text-neon-green border border-neon-green/20 whitespace-nowrap">
-                              Current
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-4 text-xs text-text-muted mt-2">
-                          <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{edu.period}</span>
-                          <span className="text-neon-purple font-semibold">{edu.score}</span>
-                        </div>
-                        <p className="text-text-muted text-xs mt-2 leading-relaxed">{edu.description}</p>
-                      </div>
-                    </div>
-                  </FadeIn>
-                ))}
+              <div>
+                <h3 className="font-grotesk font-bold text-lg sm:text-xl text-white">{PERSONAL_INFO.name}</h3>
+                <p className="text-xs sm:text-sm font-mono text-[#FF8A33]">AI Automation & Agentic AI Engineer</p>
               </div>
             </div>
+            <div className="space-y-3.5 text-zinc-400 text-sm sm:text-[15px] leading-relaxed">
+              {PERSONAL_INFO.bio.split('\n\n').map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Tile 2: Live Location & IST Clock (2 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ delay: 0.08 }}
+            onMouseEnter={playHover}
+            className="spotlight-card md:col-span-2 p-6 flex flex-col justify-between min-h-[190px]"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#FF6B00]" /> Base
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 text-[10px] font-mono text-[#34D399]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                LIVE
+              </span>
+            </div>
+            <div className="my-4">
+              <div className="font-grotesk font-bold text-2xl text-white">Hyderabad, IN</div>
+              <div className="flex items-center gap-2 text-sm font-mono text-[#FBBF24] mt-1.5 tabular-nums">
+                <Clock className="w-3.5 h-3.5" />
+                {time || '--:--:--'} IST
+              </div>
+            </div>
+            <p className="text-xs text-zinc-500 font-mono">Available globally · Remote & On-site</p>
+          </motion.div>
+
+          {/* Tile 3: Education + Radial CGPA Arc (3 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ delay: 0.12 }}
+            onMouseEnter={playHover}
+            className="spotlight-card md:col-span-3 p-6 sm:p-7"
+          >
+            <div className="flex items-center justify-between mb-5">
+              <span className="text-[11px] font-mono text-[#FF8A33] uppercase tracking-widest flex items-center gap-2">
+                <GraduationCap className="w-4 h-4" /> Academic Track
+              </span>
+              <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-[#FF6B00]/12 border border-[#FF6B00]/30 text-[#FBBF24]">
+                CGPA 8.87 / 10
+              </span>
+            </div>
+            <div className="space-y-4">
+              {EDUCATION.map((edu) => (
+                <div key={edu.degree} className="flex items-start justify-between gap-3 border-b border-white/[0.06] pb-3.5 last:border-0 last:pb-0">
+                  <div className="min-w-0">
+                    <h4 className="font-grotesk font-semibold text-sm text-white leading-snug">{edu.degree}</h4>
+                    <p className="text-xs text-zinc-400 mt-0.5">{edu.institution}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[11px] font-mono text-[#FBBF24]">{edu.period}</div>
+                    <div className="text-[10px] font-mono text-zinc-500 mt-0.5">{edu.score}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Tile 4: Right Stack — Founder Badge + Quick Connect (3 cols) */}
+          <div className="md:col-span-3 flex flex-col gap-4 sm:gap-5">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: 0.16 }}
+              onMouseEnter={playHover}
+              className="spotlight-card p-6 flex items-center justify-between gap-4"
+            >
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#FBBF24] mb-1.5 flex items-center gap-1.5">
+                  <Rocket className="w-3.5 h-3.5" /> Founded 2025
+                </div>
+                <h4 className="font-grotesk font-bold text-xl text-white">JR Tech Solutions</h4>
+                <p className="text-xs text-zinc-400 mt-1">AI-first products, automation & developer tools.</p>
+              </div>
+              <a
+                href="#startup"
+                onClick={playClick}
+                className="shrink-0 w-11 h-11 rounded-2xl bg-[#FF6B00]/15 border border-[#FF6B00]/40 flex items-center justify-center text-[#FF8A33] hover:bg-[#FF6B00] hover:text-[#050505] transition-colors"
+                aria-label="Explore JR Tech Solutions"
+              >
+                <Sparkles className="w-5 h-5" />
+              </a>
+            </motion.div>
+
+            {/* Quick Copy Email */}
+            <motion.button
+              type="button"
+              onClick={copyEmail}
+              onMouseEnter={playHover}
+              data-cursor="COPY"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: 0.2 }}
+              className="spotlight-card p-6 text-left flex items-center justify-between gap-4 w-full group"
+            >
+              <div className="min-w-0">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-1">Direct Signal</div>
+                <div className="font-mono text-sm sm:text-base text-white truncate group-hover:text-[#FBBF24] transition-colors">
+                  {PERSONAL_INFO.email}
+                </div>
+              </div>
+              <div className="shrink-0 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-zinc-300 flex items-center gap-1.5 group-hover:border-[#FF6B00]/40 group-hover:text-[#FF8A33] transition-colors">
+                {copied ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </div>
+            </motion.button>
           </div>
+
+          {/* Tile 5: Full-Width Animated Focus Marquee (6 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            className="spotlight-card md:col-span-6 py-4 overflow-hidden"
+          >
+            <div className="flex w-max animate-marquee-slow gap-8 items-center">
+              {[...FOCUS_TICKER, ...FOCUS_TICKER].map((item, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-3 text-xs sm:text-sm font-mono uppercase tracking-[0.2em] text-zinc-300 whitespace-nowrap"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00]" />
+                  {item}
+                </span>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

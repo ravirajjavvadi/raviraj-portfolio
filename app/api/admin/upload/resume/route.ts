@@ -1,50 +1,66 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
 import { prisma } from '@/lib/db'
+import { CACHE_TAGS } from '@/lib/data'
+import { isCloudinaryConfigured, uploadBufferToCloudinary } from '@/lib/cloudinary'
+
+function isAdmin(session: any): boolean {
+  return Boolean(session?.user && (session.user as any).role === 'ADMIN')
+}
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
+    if (!isAdmin(session)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const formData = await req.formData()
-    const file = formData.get('file') as File
-    
+    const file = formData.get('file') as File | null
+
     if (!file) {
       return NextResponse.json({ error: 'No file uploaded' }, { status: 400 })
     }
 
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-
-    const uploadDir = path.join(process.cwd(), 'public', 'resumes')
-    try {
-      await mkdir(uploadDir, { recursive: true })
-    } catch (e) {
-      // Ignore if directory already exists
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: 'File must be under 10MB' }, { status: 400 })
     }
 
-    const filename = `resume_${Date.now()}.pdf`
-    const filePath = path.join(uploadDir, filename)
-    await writeFile(filePath, buffer)
+    if (!isCloudinaryConfigured()) {
+      return NextResponse.json(
+        {
+          error:
+            'Cloud uploads require Cloudinary env vars (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET). Alternatively, paste a direct URL or /resume.jpg in Settings.',
+        },
+        { status: 503 }
+      )
+    }
 
-    const resumeUrl = `/resumes/${filename}`
+    const bytes = await file.arrayBuffer()
+    const buffer = Buffer.from(bytes)
+    const isImage = file.type.startsWith('image/')
 
-    // Update SiteConfig immediately with JSON stringified value
-    await prisma.siteConfig.upsert({
-      where: { key: 'resume_url' },
-      update: { value: JSON.stringify(resumeUrl) },
-      create: { key: 'resume_url', value: JSON.stringify(resumeUrl) }
+    const uploaded = await uploadBufferToCloudinary(buffer, {
+      folder: 'portfolio/resumes',
+      resourceType: isImage ? 'image' : 'raw',
+      publicId: `resume_${Date.now()}`,
     })
 
-    return NextResponse.json({ url: resumeUrl })
+    await prisma.siteConfig.upsert({
+      where: { key: 'resume_url' },
+      update: { value: JSON.stringify(uploaded.url) },
+      create: { key: 'resume_url', value: JSON.stringify(uploaded.url) },
+    })
+
+    revalidateTag(CACHE_TAGS.siteConfig)
+    revalidatePath('/')
+    revalidatePath('/resume')
+
+    return NextResponse.json({ url: uploaded.url })
   } catch (error) {
     console.error('Resume upload error:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to upload resume' }, { status: 500 })
   }
 }

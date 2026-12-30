@@ -1,30 +1,35 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { SKILLS_DATA, TECH_CATEGORIES } from '@/constants/data'
+import { LayoutGrid, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { playClick, playHover } from '@/lib/sound'
 
-const CATEGORY_ICONS: Record<string, string> = {
-  All: '⚡', Frontend: '🎨', Backend: '⚙️', 'AI/ML': '🤖', Databases: '🗄️', DevOps: '☁️', Tools: '🔧'
-}
-
-function SkillBar({ name, proficiency, color, delay }: { name: string; proficiency: number; color: string; delay: number }) {
-  const { ref, inView } = useInView({ threshold: 0.3, triggerOnce: true })
+function SkillEnergyBar({
+  name,
+  proficiency,
+  delay,
+}: {
+  name: string
+  proficiency: number
+  delay: number
+}) {
+  const { ref, inView } = useInView({ threshold: 0.25, triggerOnce: true })
   return (
-    <div ref={ref} className="mb-4">
+    <div ref={ref} className="group">
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-sm font-medium text-text-primary">{name}</span>
-        <span className="text-xs font-mono" style={{ color }}>{proficiency}%</span>
+        <span className="text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">{name}</span>
+        <span className="text-xs font-mono text-[#FBBF24] tabular-nums">{proficiency}%</span>
       </div>
-      <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
         <motion.div
-          initial={{ width: 0 }}
-          animate={inView ? { width: `${proficiency}%` } : {}}
-          transition={{ duration: 1.2, delay, ease: [0.4, 0, 0.2, 1] }}
-          className="h-full rounded-full"
-          style={{ background: `linear-gradient(90deg, ${color}, ${color}88)`, boxShadow: `0 0 8px ${color}55` }}
+          initial={{ scaleX: 0 }}
+          animate={inView ? { scaleX: proficiency / 100 } : {}}
+          transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full origin-left rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FBBF24]"
         />
       </div>
     </div>
@@ -33,11 +38,12 @@ function SkillBar({ name, proficiency, color, delay }: { name: string; proficien
 
 export function SkillsSection() {
   const [activeCategory, setActiveCategory] = useState('All')
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
+  const [viewMode, setViewMode] = useState<'matrix' | 'cloud'>('matrix')
 
-  const filtered = activeCategory === 'All'
-    ? SKILLS_DATA
-    : SKILLS_DATA.filter(s => s.category === activeCategory)
+  const filtered =
+    activeCategory === 'All'
+      ? SKILLS_DATA
+      : SKILLS_DATA.filter((s) => s.category === activeCategory)
 
   const grouped = filtered.reduce((acc, skill) => {
     if (!acc[skill.category]) acc[skill.category] = []
@@ -46,93 +52,145 @@ export function SkillsSection() {
   }, {} as Record<string, typeof SKILLS_DATA>)
 
   return (
-    <section id="skills" className="section-base relative">
-      <div className="absolute inset-0 bg-gradient-radial from-neon-purple/5 via-transparent to-transparent pointer-events-none" />
+    <section id="skills" className="section-base relative overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34rem] h-[22rem] bg-[#FF6B00]/6 rounded-full blur-[130px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          viewport={{ once: true, amount: 0.2 }}
+          className="text-center mb-10 sm:mb-14"
         >
-          <div className="section-label justify-center">02 // SKILLS & TECH</div>
-          <h2 className="section-title">
-            The <span className="gradient-text">Tech Arsenal</span>
+          <div className="section-label justify-center">02 // ARSENAL</div>
+          <h2 className="section-title text-[#F8FAFC]">
+            Tech <span className="gradient-text">Constellation</span>
           </h2>
-          <p className="section-subtitle mx-auto mt-4">
-            Every tool, every technology — chosen with purpose and wielded with precision.
+          <p className="section-subtitle mt-3">
+            Full-stack architecture, agentic AI orchestration, databases, and cloud deployment tools.
           </p>
         </motion.div>
 
-        {/* Category Filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex flex-wrap gap-2 justify-center mb-12"
-        >
-          {Object.keys(CATEGORY_ICONS).map((cat) => (
+        {/* Controls Bar */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10">
+          <div className="flex flex-wrap gap-2 justify-center">
+            {TECH_CATEGORIES.map((cat) => {
+              const active = activeCategory === cat
+              return (
+                <button
+                  key={cat}
+                  onClick={() => {
+                    playClick()
+                    setActiveCategory(cat)
+                  }}
+                  onMouseEnter={playHover}
+                  className={cn(
+                    'relative px-3.5 py-1.5 rounded-xl text-xs font-mono transition-colors',
+                    active ? 'text-[#050505]' : 'text-zinc-400 hover:text-white bg-white/[0.03] border border-white/[0.07]'
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="skill-filter-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#FF6B00] to-[#FBBF24]"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* View Mode Toggle */}
+          <div className="inline-flex items-center p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
             <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
+              onClick={() => {
+                playClick()
+                setViewMode('matrix')
+              }}
               className={cn(
-                'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
-                activeCategory === cat
-                  ? 'bg-neon-cyan/10 border border-neon-cyan/40 text-neon-cyan shadow-neon-cyan'
-                  : 'glass-card border border-white/5 text-text-muted hover:text-text-primary hover:border-white/20'
+                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors',
+                viewMode === 'matrix' ? 'bg-[#FF6B00]/20 text-[#FF8A33]' : 'text-zinc-400 hover:text-white'
               )}
             >
-              <span>{CATEGORY_ICONS[cat]}</span>
-              {cat}
+              <LayoutGrid className="w-3.5 h-3.5" /> Matrix
             </button>
-          ))}
-        </motion.div>
-
-        {/* Skills Grid */}
-        <div ref={ref} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {Object.entries(grouped).map(([category, skills], ci) => (
-            <motion.div
-              key={category}
-              initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: ci * 0.1, duration: 0.5 }}
-              className="glass-card border border-white/5 rounded-2xl p-6 hover:border-neon-cyan/15 transition-all duration-300"
+            <button
+              onClick={() => {
+                playClick()
+                setViewMode('cloud')
+              }}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors',
+                viewMode === 'cloud' ? 'bg-[#FBBF24]/20 text-[#FCD34D]' : 'text-zinc-400 hover:text-white'
+              )}
             >
-              <div className="flex items-center gap-2 mb-5">
-                <span className="text-lg">{CATEGORY_ICONS[category] || '⚡'}</span>
-                <h3 className="font-grotesk font-semibold text-white text-sm">{category}</h3>
-                <span className="ml-auto text-xs font-mono text-text-muted">{skills.length} skills</span>
-              </div>
-              {skills.map((skill, i) => (
-                <SkillBar
-                  key={skill.name}
-                  name={skill.name}
-                  proficiency={skill.proficiency}
-                  color={skill.color}
-                  delay={i * 0.08}
-                />
-              ))}
-            </motion.div>
-          ))}
+              <Sparkles className="w-3.5 h-3.5" /> Cloud
+            </button>
+          </div>
         </div>
 
-        {/* Skill Tags Cloud */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
-          className="mt-16 text-center"
-        >
-          <p className="text-text-muted text-sm mb-6 font-mono">{`// Also experienced with`}</p>
-          <div className="flex flex-wrap gap-2 justify-center max-w-3xl mx-auto">
-            {['REST APIs', 'GraphQL', 'WebSockets', 'Docker', 'Linux', 'Express.js', 'Kotlin', 'Capacitor', 'Three.js', 'Framer Motion', 'Prisma', 'JWT', 'OAuth', 'Cloudinary', 'PWA'].map((tag) => (
-              <span key={tag} className="skill-tag">{tag}</span>
-            ))}
-          </div>
-        </motion.div>
+        <AnimatePresence mode="wait">
+          {viewMode === 'matrix' ? (
+            <motion.div
+              key={`matrix-${activeCategory}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+            >
+              {Object.entries(grouped).map(([category, items]) => (
+                <div
+                  key={category}
+                  onMouseEnter={playHover}
+                  className="spotlight-card p-6 space-y-4"
+                >
+                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
+                    <h3 className="font-grotesk font-bold text-white">{category}</h3>
+                    <span className="text-[11px] font-mono text-[#FF8A33]">{items.length}</span>
+                  </div>
+                  <div className="space-y-4">
+                    {items.map((skill, idx) => (
+                      <SkillEnergyBar
+                        key={skill.name}
+                        name={skill.name}
+                        proficiency={skill.proficiency}
+                        delay={idx * 0.06}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`cloud-${activeCategory}`}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.25 }}
+              className="spotlight-card p-6 sm:p-10 flex flex-wrap gap-3 justify-center"
+            >
+              {filtered.map((skill, i) => (
+                <motion.div
+                  key={skill.name}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.025 }}
+                  whileHover={{ scale: 1.08, y: -3 }}
+                  onMouseEnter={playHover}
+                  className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/[0.04] border border-white/[0.09] hover:border-[#FF6B00]/50 hover:bg-[#FF6B00]/10 transition-colors cursor-default"
+                >
+                  <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FBBF24]" />
+                  <span className="text-sm font-medium text-white">{skill.name}</span>
+                  <span className="text-[10px] font-mono text-[#FBBF24]">{skill.proficiency}%</span>
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )

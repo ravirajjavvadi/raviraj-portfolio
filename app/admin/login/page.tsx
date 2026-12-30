@@ -3,8 +3,11 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { motion } from 'framer-motion'
 import { Terminal, Lock, Mail, Loader2, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { NeuralCanvas } from '@/components/shared/NeuralCanvas'
+import { playClick, playSuccess } from '@/lib/sound'
 
 export default function AdminLogin() {
   const router = useRouter()
@@ -12,8 +15,9 @@ export default function AdminLogin() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    playClick()
     setLoading(true)
-    
+
     const formData = new FormData(e.currentTarget)
     const email = formData.get('email') as string
     const password = formData.get('password') as string
@@ -26,9 +30,10 @@ export default function AdminLogin() {
       })
 
       if (res?.error) {
-        toast.error('Invalid command sequences.')
+        toast.error('Invalid credentials.')
       } else {
-        toast.success('Access Granted. Entering secure area.')
+        playSuccess()
+        toast.success('Access granted.')
         router.push('/admin/dashboard')
       }
     } catch {
@@ -39,47 +44,60 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-cyber-grid bg-grid-md opacity-20 pointer-events-none" />
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-cyan/5 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-neon-purple/5 rounded-full blur-[100px] pointer-events-none" />
+    <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center p-5 relative overflow-hidden">
+      <NeuralCanvas className="opacity-65" />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#FF6B00]/12 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#FBBF24]/8 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="glass-card w-full max-w-md p-8 relative z-10 border border-white/10 shadow-2xl overflow-hidden group hover:border-neon-cyan/30 transition-all duration-500">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink" />
-        
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-cyan/20 to-neon-purple/20 border border-neon-cyan/30 shadow-neon-cyan mb-6 group-hover:scale-110 transition-transform">
-            <Terminal className="w-8 h-8 text-neon-cyan" />
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="spotlight-card w-full max-w-md p-7 sm:p-9 relative z-10 shadow-[0_24px_80px_rgba(0,0,0,0.75)]"
+      >
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF6B00] via-[#FBBF24] to-transparent" />
+
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FF6B00] to-[#FBBF24] shadow-[0_0_32px_rgba(255,107,0,0.4)] mb-5">
+            <Terminal className="w-7 h-7 text-[#050505]" />
           </div>
-          <h1 className="font-grotesk font-black text-2xl text-white tracking-tight mb-2">Restricted Access</h1>
-          <p className="text-sm font-mono text-neon-cyan">JR Tech Solutions Admin Core</p>
+          <h1 className="font-grotesk font-black text-2xl text-white tracking-tight mb-1.5">
+            Mission Control
+          </h1>
+          <p className="text-xs font-mono text-[#FF8A33] uppercase tracking-[0.2em]">
+            JR Tech Solutions · Admin Vault
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-xs font-mono text-text-muted uppercase tracking-widest pl-1">Admin ID</label>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-widest">
+              Admin Email
+            </label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
               <input
                 required
                 type="email"
                 name="email"
-                placeholder="Admin Email"
-                className="w-full bg-bg/80 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-text-muted/50 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all"
+                placeholder="admin@domain.com"
+                className="w-full bg-[#050505]/80 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF6B00] transition-colors"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-xs font-mono text-text-muted uppercase tracking-widest pl-1">Passcode</label>
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-widest">
+              Passcode
+            </label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
               <input
                 required
                 type="password"
                 name="password"
                 placeholder="••••••••"
-                className="w-full bg-bg/80 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-neon-purple focus:ring-1 focus:ring-neon-purple transition-all tracking-widest font-mono"
+                className="w-full bg-[#050505]/80 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-[#FBBF24] transition-colors font-mono tracking-widest"
               />
             </div>
           </div>
@@ -87,16 +105,20 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-4 btn-neon btn-neon-primary justify-center py-3 text-sm flex items-center gap-2"
+            className="btn-neon btn-neon-primary w-full py-3.5 mt-2 disabled:opacity-60"
           >
             {loading ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Authenticating...</>
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Authenticating...
+              </>
             ) : (
-              <><ArrowRight className="w-4 h-4" /> Grant Access</>
+              <>
+                Grant Access <ArrowRight className="w-4 h-4" />
+              </>
             )}
           </button>
         </form>
-      </div>
+      </motion.div>
     </div>
   )
 }

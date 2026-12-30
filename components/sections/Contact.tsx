@@ -1,149 +1,233 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Send, User, Mail, MessageSquare, Loader2 } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Send, User, Mail, MessageSquare, Loader2, CheckCircle2, Github, Linkedin, Phone } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { PERSONAL_INFO } from '@/constants/data'
+import { playClick, playHover, playSuccess } from '@/lib/sound'
 
 export function ContactSection() {
   const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
   })
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    playClick()
     setLoading(true)
-    
+
     try {
       const res = await fetch('/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       })
-      
-      if (!res.ok) throw new Error('Failed to send message')
-      
-      toast.success("Message transmitted securely!")
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || 'Failed to send message')
+      }
+
+      playSuccess()
+      setSent(true)
+      toast.success('Transmission received!')
       setFormData({ name: '', email: '', subject: '', message: '' })
-      ;(e.target as HTMLFormElement).reset()
-    } catch (error) {
-      toast.error("Transmission failed. Please try again.")
-      console.error(error)
+      setTimeout(() => setSent(false), 5000)
+    } catch (error: any) {
+      toast.error(error?.message || 'Transmission failed. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <section id="contact" className="section-base relative">
-      <div className="max-w-4xl mx-auto px-6">
+    <section id="contact" className="section-base relative overflow-hidden">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
+          viewport={{ once: true, amount: 0.2 }}
+          className="text-center mb-12 sm:mb-16"
         >
-          <div className="section-label justify-center">06 // INITIATE COMMS</div>
-          <h2 className="section-title">
-            Let&apos;s <span className="gradient-text">Build Something</span>
+          <div className="section-label justify-center">06 // COMMS PORTAL</div>
+          <h2 className="section-title text-[#F8FAFC]">
+            Let&apos;s <span className="gradient-text">Build Together</span>
           </h2>
-          <p className="section-subtitle mx-auto mt-4">
-            Whether for collaboration, consultation, or visionary ideas — ping my neural network.
+          <p className="section-subtitle mt-3">
+            AI systems, product engineering, collaborations, or bold ideas — send a signal straight to my inbox.
           </p>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-        >
-          <form 
-            onSubmit={handleSubmit}
-            className="glass-card border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden"
-          >
-            {/* Decorative background vectors */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-radial from-neon-cyan/10 to-transparent pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-radial from-neon-purple/10 to-transparent pointer-events-none" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-              <div className="space-y-2">
-                <label className="text-xs font-mono text-text-muted uppercase tracking-wider pl-1">Identification</label>
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                  <input
-                    required
-                    type="text"
-                    value={formData.name}
-                    onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Your Name"
-                    className="w-full bg-bg/50 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-text-muted/50 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all"
-                  />
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Left Direct Channels Rail */}
+          <div className="lg:col-span-2 flex flex-col gap-4">
+            {[
+              {
+                icon: <Mail className="w-4 h-4 text-[#FF8A33]" />,
+                label: 'Email',
+                value: PERSONAL_INFO.email,
+                href: `mailto:${PERSONAL_INFO.email}`,
+              },
+              {
+                icon: <Phone className="w-4 h-4 text-[#FBBF24]" />,
+                label: 'Phone',
+                value: PERSONAL_INFO.phone,
+                href: `tel:${PERSONAL_INFO.phone.replace(/\s+/g, '')}`,
+              },
+              {
+                icon: <Linkedin className="w-4 h-4 text-[#FF8A33]" />,
+                label: 'LinkedIn',
+                value: 'in/raviraj-javvadi512',
+                href: PERSONAL_INFO.linkedin,
+              },
+              {
+                icon: <Github className="w-4 h-4 text-[#FBBF24]" />,
+                label: 'GitHub',
+                value: '@ravirajjavvadi',
+                href: PERSONAL_INFO.github,
+              },
+            ].map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target={item.href.startsWith('http') ? '_blank' : undefined}
+                rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                onMouseEnter={playHover}
+                onClick={playClick}
+                className="spotlight-card p-5 flex items-center gap-4 group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#FF6B00]/45 transition-colors">
+                  {item.icon}
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-mono text-text-muted uppercase tracking-wider pl-1">Return Address</label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                  <input
-                    required
-                    type="email"
-                    value={formData.email}
-                    onChange={e => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="your.email@server.com"
-                    className="w-full bg-bg/50 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-text-muted/50 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all"
-                  />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">{item.label}</div>
+                  <div className="text-sm font-medium text-white truncate group-hover:text-[#FBBF24] transition-colors">
+                    {item.value}
+                  </div>
                 </div>
-              </div>
+              </a>
+            ))}
+          </div>
 
-              <div className="md:col-span-2 space-y-2">
-                <label className="text-xs font-mono text-text-muted uppercase tracking-wider pl-1">Protocol Header</label>
-                <input
-                  required
-                  type="text"
-                  value={formData.subject}
-                  onChange={e => setFormData({ ...formData, subject: e.target.value })}
-                  placeholder="Subject Matter"
-                  className="w-full bg-bg/50 border border-white/10 rounded-xl py-3 px-4 text-sm text-white placeholder:text-text-muted/50 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all"
-                />
-              </div>
-
-              <div className="md:col-span-2 space-y-2">
-                <label className="text-xs font-mono text-text-muted uppercase tracking-wider pl-1">Encrypted Payload</label>
-                <div className="relative">
-                  <MessageSquare className="absolute left-4 top-4 w-4 h-4 text-text-muted" />
-                  <textarea
-                    required
-                    rows={5}
-                    value={formData.message}
-                    onChange={e => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Type your message here..."
-                    className="w-full bg-bg/50 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-text-muted/50 focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all resize-none"
-                  />
-                </div>
-              </div>
-
-              <div className="md:col-span-2 pt-4">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full btn-neon btn-neon-primary justify-center py-4 text-sm disabled:opacity-70 disabled:cursor-not-allowed group"
+          {/* Right Form Console */}
+          <div className="lg:col-span-3 spotlight-card p-6 sm:p-9">
+            <AnimatePresence mode="wait">
+              {sent ? (
+                <motion.div
+                  key="sent"
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="h-full min-h-[340px] flex flex-col items-center justify-center text-center py-10"
                 >
-                  {loading ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /> Transmitting...</>
-                  ) : (
-                    <><Send className="w-4 h-4 group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform" /> Transmit Message</>
-                  )}
-                </button>
-              </div>
-            </div>
-          </form>
-        </motion.div>
+                  <div className="w-16 h-16 rounded-2xl bg-[#10B981]/15 border border-[#10B981]/40 flex items-center justify-center mb-5 shadow-[0_0_32px_rgba(16,185,129,0.28)]">
+                    <CheckCircle2 className="w-8 h-8 text-[#34D399]" />
+                  </div>
+                  <h3 className="font-grotesk font-bold text-2xl text-white mb-2">Signal Received</h3>
+                  <p className="text-sm text-zinc-400 max-w-sm mb-6">
+                    Your message has been logged securely. I&apos;ll respond as soon as possible.
+                  </p>
+                  <button
+                    onClick={() => setSent(false)}
+                    className="btn-neon btn-neon-outline text-xs py-2.5 px-5"
+                  >
+                    Send Another Message
+                  </button>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onSubmit={handleSubmit}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5"
+                >
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Name</label>
+                    <div className="relative">
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                      <input
+                        required
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Your name"
+                        className="w-full bg-[#050505]/70 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF6B00] transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Email</label>
+                    <div className="relative">
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                      <input
+                        required
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="you@domain.com"
+                        className="w-full bg-[#050505]/70 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF6B00] transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Subject</label>
+                    <input
+                      required
+                      type="text"
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      placeholder="What are we building?"
+                      className="w-full bg-[#050505]/70 border border-white/10 rounded-xl py-3 px-4 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF6B00] transition-colors"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Message</label>
+                    <div className="relative">
+                      <MessageSquare className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                      <textarea
+                        required
+                        rows={5}
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        placeholder="Share your project, role, or idea..."
+                        className="w-full bg-[#050505]/70 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF6B00] transition-colors resize-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 pt-2">
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="btn-neon btn-neon-primary w-full py-3.5 disabled:opacity-60"
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" /> Transmitting...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" /> Transmit Message
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </section>
   )

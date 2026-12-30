@@ -1,136 +1,201 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { motion, useAnimation, useMotionValue } from 'framer-motion'
-import { ZoomIn, ZoomOut, RotateCcw, X, ExternalLink, Download } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { ZoomIn, ZoomOut, RotateCcw, ArrowLeft, ExternalLink, Download } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { playClick, playHover } from '@/lib/sound'
 
 export function ResumeViewer({ resumeUrl }: { resumeUrl: string }) {
+  const router = useRouter()
   const [scale, setScale] = useState(1)
+  const [useIframeFallback, setUseIframeFallback] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
-  
-  // Is this an image or a PDF?
-  const isImage = resumeUrl.match(/\.(jpeg|jpg|gif|png|webp)$/i) != null || resumeUrl.includes('drive.google.com') || resumeUrl.includes('cloudinary.com')
-  // For PDFs, we might just want to use an iframe or let the browser handle it, but the user specifically asked for an image viewer with zoom.
-  // We'll treat the URL as an image source.
 
-  const handleZoomIn = () => {
-    setScale((prev) => Math.min(prev + 0.25, 3))
-  }
+  const zoomIn = useCallback(() => {
+    playClick()
+    setScale((prev) => Math.min(Number((prev + 0.25).toFixed(2)), 3))
+  }, [])
 
-  const handleZoomOut = () => {
-    setScale((prev) => Math.max(prev - 0.25, 0.5))
-  }
+  const zoomOut = useCallback(() => {
+    playClick()
+    setScale((prev) => Math.max(Number((prev - 0.25).toFixed(2)), 0.5))
+  }, [])
 
-  const handleReset = () => {
+  const resetZoom = useCallback(() => {
+    playClick()
     setScale(1)
+  }, [])
+
+  // Keyboard shortcuts: +, -, 0, Esc
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '+' || e.key === '=') zoomIn()
+      else if (e.key === '-' || e.key === '_') zoomOut()
+      else if (e.key === '0') resetZoom()
+      else if (e.key === 'Escape') router.push('/')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [zoomIn, zoomOut, resetZoom, router])
+
+  // Wheel zoom with Ctrl or direct wheel on viewer
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault()
+      setScale((prev) => {
+        const delta = e.deltaY < 0 ? 0.15 : -0.15
+        return Math.min(Math.max(Number((prev + delta).toFixed(2)), 0.5), 3)
+      })
+    }
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-bg flex flex-col overflow-hidden">
-      {/* Top Navigation Bar */}
-      <div className="absolute top-0 left-0 right-0 h-20 bg-bg/80 backdrop-blur-xl border-b border-white/5 z-50 flex items-center justify-between px-6">
-        <div className="flex items-center gap-4">
-          <Link href="/" className="w-10 h-10 rounded-full glass-card border border-white/10 flex items-center justify-center text-text-muted hover:text-white hover:border-neon-cyan/50 hover:shadow-neon-cyan transition-all">
-            <X className="w-5 h-5" />
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="fixed inset-0 z-50 bg-[#050505] flex flex-col overflow-hidden"
+    >
+      {/* Top Minimal Header */}
+      <header className="relative z-30 h-16 px-4 sm:px-6 flex items-center justify-between bg-[#0B0B0D]/85 backdrop-blur-2xl border-b border-white/[0.08]">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/"
+            onClick={playClick}
+            className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-[#FF6B00]/50 transition-colors shrink-0"
+            aria-label="Back to portfolio"
+          >
+            <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div>
-            <h1 className="font-grotesk font-bold text-white tracking-wide">Javvadi Ravi Raj</h1>
-            <p className="font-mono text-[10px] text-neon-cyan uppercase tracking-widest">Resume Document</p>
+          <div className="min-w-0">
+            <h1 className="font-grotesk font-bold text-sm sm:text-base text-white truncate">
+              Javvadi Ravi Raj
+            </h1>
+            <p className="font-mono text-[10px] text-[#FF8A33] uppercase tracking-[0.2em]">
+              Resume Arena
+            </p>
           </div>
         </div>
 
-        {/* Controls */}
-        <div className="flex items-center gap-2 glass-card p-1.5 rounded-full border border-white/10">
-          <button 
-            onClick={handleZoomOut}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-text-muted hover:text-white hover:bg-white/5 transition-colors"
-            title="Zoom Out"
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={resumeUrl}
+            download
+            onClick={playClick}
+            onMouseEnter={playHover}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-zinc-200 hover:border-[#FF6B00]/45 hover:text-[#FBBF24] transition-colors"
           >
-            <ZoomOut className="w-5 h-5" />
-          </button>
-          <div className="w-12 text-center font-mono text-xs text-white">
-            {Math.round(scale * 100)}%
-          </div>
-          <button 
-            onClick={handleZoomIn}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-text-muted hover:text-white hover:bg-white/5 transition-colors"
-            title="Zoom In"
-          >
-            <ZoomIn className="w-5 h-5" />
-          </button>
-          <div className="w-px h-6 bg-white/10 mx-1" />
-          <button 
-            onClick={handleReset}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-text-muted hover:text-white hover:bg-white/5 transition-colors"
-            title="Reset View"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-4">
-          <a 
-            href={resumeUrl} 
-            target="_blank" 
+            <Download className="w-3.5 h-3.5" /> Save
+          </a>
+          <a
+            href={resumeUrl}
+            target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-white/10 text-xs font-mono text-text-muted hover:text-white hover:border-white/30 transition-all"
+            onClick={playClick}
+            className="btn-neon btn-neon-primary !py-2 !px-3.5 !text-[11px] !rounded-xl"
           >
-            <ExternalLink className="w-4 h-4" /> Open Original
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline">Original</span>
           </a>
         </div>
-      </div>
+      </header>
 
-      {/* Viewer Area */}
-      <div 
+      {/* Arena Canvas Area */}
+      <div
         ref={containerRef}
-        className="flex-1 relative mt-20 flex items-center justify-center bg-black/50 overflow-hidden cursor-grab active:cursor-grabbing"
+        onWheel={handleWheel}
+        onDoubleClick={() => setScale((s) => (s > 1.2 ? 1 : 1.75))}
+        className="flex-1 relative flex items-center justify-center overflow-auto p-4 sm:p-8 pb-24 cursor-grab active:cursor-grabbing"
       >
-        {/* Background Grid */}
-        <div 
+        {/* Subtle Solar Grid */}
+        <div
           className="absolute inset-0 opacity-20 pointer-events-none"
           style={{
-            backgroundImage: `linear-gradient(rgba(0,245,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '40px 40px',
+            backgroundImage:
+              'linear-gradient(rgba(255,107,0,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,107,0,0.14) 1px, transparent 1px)',
+            backgroundSize: '42px 42px',
           }}
         />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,107,0,0.08),transparent_65%)] pointer-events-none" />
 
         {resumeUrl ? (
           <motion.div
             drag
             dragConstraints={containerRef}
-            dragElastic={0.1}
-            animate={{ scale }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="relative will-change-transform shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10 flex items-center justify-center"
-            style={{ 
-              width: '100%',
-              height: '100%',
-              maxHeight: '90vh',
-            }}
+            dragElastic={0.12}
+            initial={{ opacity: 0, scale: 0.92, y: 16 }}
+            animate={{ opacity: 1, scale, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+            className="relative z-10 origin-center rounded-xl overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,107,0,0.28)] bg-[#111113] max-w-full"
           >
-            {/* If the URL is just a string pointing to an image, render standard img to support external blobs/drive links easily */}
-            {/* Using Next.js Image with unoptimized for external arbitrary URLs like G-Drive */}
-            <img 
-              src={resumeUrl} 
-              alt="Resume" 
-              className="max-w-full max-h-full object-contain pointer-events-none"
-              onError={(e) => {
-                // Fallback for non-image links (e.g. standard PDF URL)
-                e.currentTarget.style.display = 'none';
-                e.currentTarget.parentElement!.innerHTML = `<iframe src="${resumeUrl}" class="w-full h-full border-0 bg-white" style="min-width: 800px; min-height: 1000px;"></iframe>`;
-              }}
-            />
+            {useIframeFallback ? (
+              <iframe
+                src={resumeUrl}
+                title="Javvadi Ravi Raj Resume"
+                className="w-[90vw] sm:w-[780px] h-[76vh] border-0 bg-white"
+              />
+            ) : (
+              <img
+                src={resumeUrl}
+                alt="Javvadi Ravi Raj Resume"
+                draggable={false}
+                className="block max-h-[78vh] w-auto max-w-[92vw] object-contain select-none"
+                onError={() => setUseIframeFallback(true)}
+              />
+            )}
           </motion.div>
         ) : (
-          <div className="text-text-muted font-mono flex flex-col items-center gap-4">
-            <span className="text-4xl">📄</span>
-            <p>No resume uploaded yet.</p>
+          <div className="relative z-10 text-zinc-400 font-mono text-sm text-center">
+            No resume configured yet.
           </div>
         )}
       </div>
-    </div>
+
+      {/* Floating Bottom HUD Dock */}
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#0B0B0D]/90 backdrop-blur-2xl border border-[#FF6B00]/30 shadow-[0_14px_45px_rgba(0,0,0,0.75)]">
+        <button
+          onClick={zoomOut}
+          aria-label="Zoom out"
+          title="Zoom Out (-)"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-300 hover:bg-white/[0.06] hover:text-[#FF8A33] transition-colors"
+        >
+          <ZoomOut className="w-4 h-4" />
+        </button>
+
+        <span className="w-12 text-center font-mono text-xs font-bold text-[#FBBF24] tabular-nums select-none">
+          {Math.round(scale * 100)}%
+        </span>
+
+        <button
+          onClick={zoomIn}
+          aria-label="Zoom in"
+          title="Zoom In (+)"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-300 hover:bg-white/[0.06] hover:text-[#FF8A33] transition-colors"
+        >
+          <ZoomIn className="w-4 h-4" />
+        </button>
+
+        <div className="w-px h-5 bg-white/10 mx-1" />
+
+        <button
+          onClick={resetZoom}
+          aria-label="Reset zoom"
+          title="Reset View (0)"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-300 hover:bg-white/[0.06] hover:text-white transition-colors"
+        >
+          <RotateCcw className="w-4 h-4" />
+        </button>
+
+        <a
+          href={resumeUrl}
+          download
+          aria-label="Download resume"
+          className="sm:hidden w-9 h-9 rounded-xl flex items-center justify-center text-[#FF8A33] hover:bg-[#FF6B00]/15 transition-colors"
+        >
+          <Download className="w-4 h-4" />
+        </a>
+      </div>
+    </motion.div>
   )
 }
