@@ -170,16 +170,16 @@ export function AboutSection() {
             >
               <div>
                 <div className="text-[10px] font-mono uppercase tracking-widest text-[#FBBF24] mb-1.5 flex items-center gap-1.5">
-                  <Rocket className="w-3.5 h-3.5" /> Founded 2025
+                  <Rocket className="w-3.5 h-3.5" /> Inc. Oct 2026 · Founder &amp; CTO
                 </div>
-                <h4 className="font-grotesk font-bold text-xl text-white">JR Tech Solutions</h4>
-                <p className="text-xs text-zinc-400 mt-1">AI-first products, automation & developer tools.</p>
+                <h4 className="font-grotesk font-bold text-xl text-white">KEVRYN TECHNOLOGIES</h4>
+                <p className="text-xs text-zinc-400 mt-1">Complete software products &amp; services · UDYAM-TS-20-0223578</p>
               </div>
               <a
                 href="#startup"
                 onClick={playClick}
                 className="shrink-0 w-11 h-11 rounded-2xl bg-[#FF6B00]/15 border border-[#FF6B00]/40 flex items-center justify-center text-[#FF8A33] hover:bg-[#FF6B00] hover:text-[#050505] transition-colors"
-                aria-label="Explore JR Tech Solutions"
+                aria-label="Explore KEVRYN TECHNOLOGIES"
               >
                 <Sparkles className="w-5 h-5" />
               </a>

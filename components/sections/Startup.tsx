@@ -34,13 +34,13 @@ export function StartupSection() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6B00]/35 bg-[#FF6B00]/10 text-[#FF8A33] text-[11px] font-mono mb-6 uppercase tracking-widest">
-              <Rocket className="w-3.5 h-3.5" /> Founded {STARTUP_INFO.founded} · {STARTUP_INFO.location}
+            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6B00]/35 bg-[#FF6B00]/10 text-[#FF8A33] text-[11px] font-mono mb-6 uppercase tracking-widest">
+              <Rocket className="w-3.5 h-3.5" /> Inc. {STARTUP_INFO.founded} · MSME: {STARTUP_INFO.msme}
             </div>
 
             <h2 className="font-grotesk font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.02] mb-4">
-              <span className="text-white">JR Tech</span>{' '}
-              <span className="gradient-text block">Solutions</span>
+              <span className="text-white">KEVRYN</span>{' '}
+              <span className="gradient-text block">TECHNOLOGIES</span>
             </h2>
 
             <p className="text-base sm:text-lg font-mono text-[#FBBF24] mb-8">
@@ -69,7 +69,7 @@ export function StartupSection() {
               onMouseEnter={playHover}
               className="btn-neon btn-neon-primary mt-8"
             >
-              Partner With JR Tech <ArrowUpRight className="w-4 h-4" />
+              Partner With KEVRYN <ArrowUpRight className="w-4 h-4" />
             </a>
           </motion.div>
 

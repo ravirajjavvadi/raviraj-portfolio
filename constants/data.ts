@@ -13,7 +13,7 @@ export const PERSONAL_INFO = {
     'Agentic AI Developer',
     'Full Stack AI Engineer',
     'Builder of Intelligent Systems',
-    'Founder of JR Tech Solutions',
+    'Founder & CTO of KEVRYN TECHNOLOGIES',
   ],
   bio: `I'm an AI Automation Engineer and Agentic AI Developer passionate about building intelligent, scalable, and high-performance digital solutions. Currently pursuing a B.Tech in Computer Science and Engineering at Ace Engineering College, Hyderabad, I specialize in transforming complex ideas into real-world applications that drive efficiency, automation, and innovation.
 
@@ -26,7 +26,7 @@ I am particularly passionate about local-first AI, automated systems, and high-p
   github: 'https://github.com/ravirajjavvadi',
   linkedin: 'https://linkedin.com/in/raviraj-javvadi512',
   college: 'Ace Engineering College',
-  company: 'JR Tech Solutions',
+  company: 'KEVRYN TECHNOLOGIES',
   resumeUrl: '/resume.pdf',
   profileImage: '/profile.jpg',
 }
@@ -285,10 +285,12 @@ export const ACHIEVEMENTS_DATA = [
 
 export const EXPERIENCE_TIMELINE = [
   {
-    title: 'Founder & Lead Developer',
-    company: 'JR Tech Solutions',
-    period: 'Mar 2025 – Present',
-    description: 'Founded JR Tech Solutions to build intelligent, scalable software products. Leading full product lifecycle from ideation to deployment.',
+    title: 'Founder & CTO',
+    company: 'KEVRYN TECHNOLOGIES',
+    period: 'Oct 2026 – Present',
+    badge: 'MSME: UDYAM-TS-20-0223578',
+    description:
+      'Founded and leading KEVRYN TECHNOLOGIES (Incorporated Oct 2026, MSME Reg: UDYAM-TS-20-0223578), a complete software products and services company. Architecting end-to-end SaaS platforms, AI-powered automation systems, custom web & mobile applications, and scalable cloud solutions from concept to production.',
     type: 'work',
     current: true,
   },
@@ -337,19 +339,22 @@ export const NAV_LINKS = [
 ]
 
 export const STARTUP_INFO = {
-  name: 'JR Tech Solutions',
-  tagline: 'Building Intelligent Systems for the Future',
-  mission: 'To build intelligent, scalable, and accessible technology solutions that solve real-world problems and drive efficiency through AI-first development.',
-  vision: 'To establish JR Group as a global technology powerhouse, pioneering AI-driven products, SaaS platforms, and developer tools that shape the future of intelligent computing.',
+  name: 'KEVRYN TECHNOLOGIES',
+  tagline: 'Complete Software Products & Engineering Services',
+  msme: 'UDYAM-TS-20-0223578',
+  mission:
+    'To engineer complete, production-grade software products and services — from custom web, mobile, and SaaS platforms to AI-powered automation and cloud architecture — built for speed, scale, and real-world impact.',
+  vision:
+    'To establish KEVRYN TECHNOLOGIES as a trusted global software company delivering innovative digital products, enterprise engineering services, and next-generation developer tools.',
   goals: [
-    'Launch AI-powered SaaS products by 2025',
-    'Build an open-source AI developer toolkit',
-    'Expand to 100+ enterprise clients',
-    'Establish JR Group as a global tech conglomerate',
-    'Create India\'s leading local-AI infrastructure',
+    'Ship flagship AI-powered SaaS & developer products under KEVRYN',
+    'Deliver end-to-end custom software engineering services for businesses',
+    'Scale cloud-native web, mobile & automation platforms globally',
+    'Build open-source tools and intelligent systems for modern teams',
+    'Expand enterprise partnerships across India and international markets',
   ],
-  founded: '2025',
-  location: 'Hyderabad, India',
+  founded: 'Oct 2026',
+  location: 'Hyderabad, Telangana, India',
 }
 
 export const TECH_CATEGORIES = ['All', 'Frontend', 'Backend', 'AI/ML', 'Databases', 'DevOps', 'Tools']

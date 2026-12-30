@@ -34,7 +34,7 @@ export function ExperienceSection() {
             Journey & <span className="gradient-text">Milestones</span>
           </h2>
           <p className="section-subtitle mt-3">
-            From competitive hackathons and open source to founding JR Tech Solutions.
+            From competitive hackathons and open source to founding KEVRYN TECHNOLOGIES.
           </p>
         </motion.div>
 
@@ -102,7 +102,12 @@ export function ExperienceSection() {
                         )}
                       </div>
                       <h3 className="font-grotesk font-bold text-lg text-white mb-1">{item.title}</h3>
-                      <p className="text-xs font-mono text-[#FF8A33] mb-3">{item.company}</p>
+                      <p className="text-xs font-mono text-[#FF8A33] mb-2">{item.company}</p>
+                      {'badge' in item && item.badge && (
+                        <div className="inline-flex items-center px-2 py-0.5 mb-3 rounded-md bg-white/[0.04] border border-white/10 text-[10px] font-mono text-zinc-300 tracking-wider">
+                          {item.badge}
+                        </div>
+                      )}
                       <p className="text-sm text-zinc-400 leading-relaxed">{item.description}</p>
                     </div>
                   </div>
